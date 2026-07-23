@@ -630,7 +630,7 @@ private class WidgetPreview: NSStackView {
     }
     
     override func mouseEntered(with: NSEvent) {
-        NSCursor.pointingHand.set()
+        NSCursor.setIfNeeded(.pointingHand)
         if !self.state {
             self.imageView.image = self.rgbImage
             self.imageView.alphaValue = 0.9
@@ -638,7 +638,7 @@ private class WidgetPreview: NSStackView {
     }
     
     override func mouseExited(with: NSEvent) {
-        NSCursor.arrow.set()
+        NSCursor.setIfNeeded(.arrow)
         if !self.state {
             self.imageView.image = self.grayImage
             self.imageView.alphaValue = 0.8

@@ -235,7 +235,31 @@ public extension Double {
     }
 }
 
+public extension NSCursor {
+    // macOS 26/27: -[NSCursor set] -> _reallySet -> _AXFCursorSetAndReturnSeed
+    // regenera la imagen del cursor (_AXFMouseCursorGenerator createImageForScale)
+    // en CADA llamada, aunque el cursor efectivo no cambie. Evitamos el set redundante.
+    static func setIfNeeded(_ cursor: NSCursor) {
+        guard NSCursor.current !== cursor else { return }
+        cursor.set()
+    }
+}
+
 public extension NSView {
+    // idempotent: destroy/recreate per updateTrackingAreas call re-registers with WindowServer
+    // and storms cursor image rebuilds on macOS 26+
+    func ensureTrackingArea(
+        _ enabled: Bool = true,
+        options: NSTrackingArea.Options = [.activeAlways, .mouseEnteredAndExited, .mouseMoved, .inVisibleRect]
+    ) {
+        if enabled {
+            guard self.trackingAreas.isEmpty else { return }
+            self.addTrackingArea(NSTrackingArea(rect: .zero, options: options, owner: self, userInfo: nil))
+        } else if !self.trackingAreas.isEmpty {
+            self.trackingAreas.forEach({ self.removeTrackingArea($0) })
+        }
+    }
+
     var isDarkMode: Bool {
         switch effectiveAppearance.name {
         case .darkAqua, .vibrantDark, .accessibilityHighContrastDarkAqua, .accessibilityHighContrastVibrantDark:

@@ -632,11 +632,11 @@ private class LegendView: NSStackView {
     }
     
     override func mouseEntered(with: NSEvent) {
-        NSCursor.pointingHand.set()
+        NSCursor.setIfNeeded(.pointingHand)
     }
     
     override func mouseExited(with: NSEvent) {
-        NSCursor.arrow.set()
+        NSCursor.setIfNeeded(.arrow)
     }
     
     override func mouseDown(with: NSEvent) {
